@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>街市買餸消消樂 | Market Crush</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-backdrop" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- ==================== 首頁：模式選擇 ==================== -->
+    <section id="screen-home" class="screen screen--active" aria-label="主選單">
+      <div class="home-card">
+        <div class="awning-banner">
+          <div class="awning-stripes"></div>
+          <span class="awning-tag">新鮮開市・手繪三消</span>
+        </div>
+
+        <header class="home-header">
+          <h1 class="game-title">街市買餸消消樂</h1>
+          <p class="game-subtitle">MARKET CRUSH</p>
+        </header>
+
+        <div class="home-preview-strip" aria-hidden="true">
+          <img src="assets/item-cabbage.jpg" alt="" />
+          <img src="assets/item-carrot.jpg" alt="" />
+          <img src="assets/item-tomato.jpg" alt="" />
+          <img src="assets/item-fish.jpg" alt="" />
+          <img src="assets/item-egg.jpg" alt="" />
+          <img src="assets/item-mushroom.jpg" alt="" />
+        </div>
+
+        <div class="mode-grid">
+          <button id="btn-mode-levels" class="mode-btn mode-btn--primary" type="button">
+            <span class="mode-btn__badge">10 關挑戰</span>
+            <span class="mode-btn__title">買餸清單模式</span>
+            <span class="mode-btn__desc">限定步數買齊清單食材，解鎖三星評分</span>
+            <span id="home-level-progress" class="mode-btn__meta">已通關 0 / 10 關</span>
+          </button>
+
+          <button id="btn-mode-timed" class="mode-btn mode-btn--accent" type="button">
+            <span class="mode-btn__badge">60 秒搶購</span>
+            <span class="mode-btn__title">限時搶購模式</span>
+            <span class="mode-btn__desc">倒數計時瘋狂連消，疊加 Combo 衝高分</span>
+            <span id="home-timed-best" class="mode-btn__meta">最高紀錄：0 分</span>
+          </button>
+        </div>
+
+        <div class="home-footer-actions">
+          <button id="btn-open-guide" class="pill-btn" type="button">玩法與特殊道具說明</button>
+          <button id="btn-home-sound" class="pill-btn" type="button">🔊 音效：開</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 關卡選擇 ==================== -->
+    <section id="screen-levels" class="screen" aria-label="選擇關卡">
+      <div class="panel-card panel-card--wide">
+        <div class="panel-topbar">
+          <button id="btn-levels-back" class="icon-btn" type="button" aria-label="返回主選單">← 返回</button>
+          <div class="panel-title-wrap">
+            <h2 class="panel-title">今日買餸清單</h2>
+            <p class="panel-subtitle">選擇關卡開始採購</p>
+          </div>
+          <div id="levels-total-stars" class="star-counter">★ 0 / 30</div>
+        </div>
+
+        <div id="levels-grid" class="levels-grid"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 遊戲主畫面 ==================== -->
+    <section id="screen-game" class="screen" aria-label="遊戲棋盤">
+      <div class="game-layout">
+        <!-- 頂部控制與資訊列 -->
+        <header class="game-topbar">
+          <div class="topbar-left">
+            <button id="btn-game-back" class="icon-btn" type="button">← 離開</button>
+            <button id="btn-game-restart" class="icon-btn" type="button">↻ 重來</button>
+          </div>
+
+          <div class="topbar-center">
+            <div id="hud-mode-title" class="hud-mode-title">第 1 關・晨早開市</div>
+            <div id="hud-mode-subtitle" class="hud-mode-subtitle">先買點青菜和番茄回家煲湯吧！</div>
+          </div>
+
+          <div class="topbar-right">
+            <button id="btn-game-sound" class="icon-btn" type="button" aria-label="切換音效">🔊</button>
+            <button id="btn-game-hint" class="icon-btn icon-btn--warm" type="button">💡 提示</button>
+            <button id="btn-game-guide" class="icon-btn" type="button">？</button>
+          </div>
+        </header>
+
+        <!-- HUD 狀態區 -->
+        <div class="hud-bar">
+          <!-- 步數 / 倒數 -->
+          <div id="hud-counter-box" class="hud-card hud-card--counter">
+            <span id="hud-counter-label" class="hud-label">剩餘步數</span>
+            <span id="hud-counter-value" class="hud-big-num">18</span>
+          </div>
+
+          <!-- 中央：買餸清單 OR 限時進度條 -->
+          <div class="hud-card hud-card--middle">
+            <div id="hud-targets-wrap" class="targets-list"></div>
+
+            <div id="hud-timer-wrap" class="timer-panel hidden">
+              <div class="timer-header">
+                <span>限時搶購倒數</span>
+                <span id="hud-combo-badge" class="combo-pill">連擊 x1</span>
+              </div>
+              <div class="timer-track">
+                <div id="hud-timer-fill" class="timer-fill"></div>
+              </div>
+              <div class="timer-best-row">
+                <span>個人最高紀錄：<strong id="hud-timed-best-inline">0</strong></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 分數與星級 -->
+          <div class="hud-card hud-card--score">
+            <span class="hud-label">得分</span>
+            <span id="hud-score-value" class="hud-score-num">0</span>
+            <div id="hud-stars-row" class="hud-stars" aria-label="星級評分">
+              <span class="star-dot">★</span>
+              <span class="star-dot">★</span>
+              <span class="star-dot">★</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 棋盤外框 -->
+        <main class="board-stage">
+          <div class="board-wood-frame">
+            <div id="game-board" class="game-board" role="grid" aria-label="8乘8街市食材棋盤"></div>
+            <div id="fx-layer" class="fx-layer" aria-hidden="true"></div>
+            <div id="board-toast" class="board-toast hidden" aria-live="polite"></div>
+          </div>
+        </main>
+      </div>
+    </section>
+  </div>
+
+  <!-- ==================== 結算彈窗 ==================== -->
+  <div id="modal-result" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="result-title">
+    <div class="modal-card">
+      <div id="result-badge" class="result-badge">買齊收工！</div>
+      <h2 id="result-title" class="modal-title">過關成功</h2>
+      <p id="result-subtitle" class="modal-desc">所有新鮮食材已經放進菜籃啦！</p>
+
+      <div id="result-stars" class="result-stars">
+        <span class="result-star">★</span>
+        <span class="result-star">★</span>
+        <span class="result-star">★</span>
+      </div>
+
+      <div class="result-stats">
+        <div class="stat-box">
+          <span class="stat-label">本局得分</span>
+          <strong id="result-score" class="stat-value">0</strong>
+        </div>
+        <div class="stat-box">
+          <span id="result-extra-label" class="stat-label">最高紀錄</span>
+          <strong id="result-extra-value" class="stat-value">0</strong>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button id="btn-result-secondary" class="pill-btn" type="button">返回清單</button>
+        <button id="btn-result-primary" class="pill-btn pill-btn--primary" type="button">下一關</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 玩法與特殊道具說明彈窗 ==================== -->
+  <div id="modal-guide" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="guide-title">
+    <div class="modal-card modal-card--guide">
+      <h2 id="guide-title" class="modal-title">街市買餸攻略</h2>
+      <p class="modal-desc">點擊或滑動相鄰的兩個食材交換，湊成 3 個以上同款即可消除收集！</p>
+
+      <div class="guide-list">
+        <div class="guide-item">
+          <img src="assets/special-cleaver.jpg" alt="切菜刀" class="guide-img" />
+          <div>
+            <h3>4 連消 → 切菜刀（↔ / ↕）</h3>
+            <p>橫向或直向 4 連消除即可合成，引爆時瞬間切開整排或整列食材！</p>
+          </div>
+        </div>
+
+        <div class="guide-item">
+          <img src="assets/special-basket.jpg" alt="大菜籃炸彈" class="guide-img" />
+          <div>
+            <h3>L / T 型消 → 大菜籃炸彈</h3>
+            <p>形成轉角或 T 字 5 格以上配對合成，引爆時炸開周圍 3×3 範圍！</p>
+          </div>
+        </div>
+
+        <div class="guide-item">
+          <img src="assets/special-bag.jpg" alt="超級購物袋" class="guide-img" />
+          <div>
+            <h3>5 連消 → 超級購物袋</h3>
+            <p>直線 5 連合成，與任意食材交換即可收走場上所有同款食材；與特殊道具交換更能引發超級連鎖！</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="guide-tip">
+        小秘訣：將兩個特殊道具互相交換，會觸發更強大的街市大掃貨組合技！
+      </div>
+
+      <div class="modal-actions">
+        <button id="btn-close-guide" class="pill-btn pill-btn--primary" type="button">我知道了！</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/sound.js"></script>
+  <script src="js/board.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
