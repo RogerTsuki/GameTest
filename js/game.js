@@ -53,6 +53,8 @@
     modalGuide: document.getElementById('modal-guide'),
     btnHomeSound: document.getElementById('btn-home-sound'),
     btnGameSound: document.getElementById('btn-game-sound'),
+    btnHomeBgm: document.getElementById('btn-home-bgm'),
+    btnGameBgm: document.getElementById('btn-game-bgm'),
   };
 
   function syncSoundButtons() {
@@ -63,6 +65,15 @@
     if (els.btnGameSound) {
       els.btnGameSound.textContent = muted ? '🔇' : '🔊';
       els.btnGameSound.title = muted ? '開啟音效' : '靜音';
+    }
+
+    const bgmMuted = Sound.isBgmMuted();
+    if (els.btnHomeBgm) {
+      els.btnHomeBgm.textContent = bgmMuted ? '🎵 音樂：關' : '🎵 音樂：開';
+    }
+    if (els.btnGameBgm) {
+      els.btnGameBgm.textContent = bgmMuted ? '🚫' : '🎵';
+      els.btnGameBgm.title = bgmMuted ? '開啟背景音樂' : '關閉背景音樂';
     }
   }
 
@@ -1120,6 +1131,22 @@
   };
   els.btnHomeSound.addEventListener('click', handleToggleSound);
   els.btnGameSound.addEventListener('click', handleToggleSound);
+
+  const handleToggleBgm = () => {
+    Sound.toggleBgm();
+    syncSoundButtons();
+  };
+  els.btnHomeBgm.addEventListener('click', handleToggleBgm);
+  els.btnGameBgm.addEventListener('click', handleToggleBgm);
+
+  // 瀏覽器政策要求首次互動後解鎖音訊：使用者點擊或按鍵即自動淡入背景音樂
+  const unlockBgmOnFirstGesture = () => {
+    if (!Sound.isBgmMuted()) {
+      Sound.startBgm();
+    }
+  };
+  window.addEventListener('pointerdown', unlockBgmOnFirstGesture, { once: true });
+  window.addEventListener('keydown', unlockBgmOnFirstGesture, { once: true });
 
   const openGuide = () => {
     Sound.playSelect();
