@@ -1139,14 +1139,22 @@
   els.btnHomeBgm.addEventListener('click', handleToggleBgm);
   els.btnGameBgm.addEventListener('click', handleToggleBgm);
 
-  // 瀏覽器政策要求首次互動後解鎖音訊：使用者點擊或按鍵即自動淡入背景音樂
-  const unlockBgmOnFirstGesture = () => {
-    if (!Sound.isBgmMuted()) {
-      Sound.startBgm();
+  // 瀏覽器政策要求互動後才能解鎖音訊：同時監聽 click / touchend / pointerdown / keydown，
+  // 直到 AudioContext 真正進入 running 狀態才解除監聽（相容桌機與 iOS Safari）
+  const unlockBgmOnGesture = () => {
+    if (Sound.isBgmMuted()) return;
+    Sound.startBgm();
+    if (Sound.isAudioRunning()) {
+      window.removeEventListener('pointerdown', unlockBgmOnGesture);
+      window.removeEventListener('touchend', unlockBgmOnGesture);
+      window.removeEventListener('click', unlockBgmOnGesture);
+      window.removeEventListener('keydown', unlockBgmOnGesture);
     }
   };
-  window.addEventListener('pointerdown', unlockBgmOnFirstGesture, { once: true });
-  window.addEventListener('keydown', unlockBgmOnFirstGesture, { once: true });
+  window.addEventListener('pointerdown', unlockBgmOnGesture);
+  window.addEventListener('touchend', unlockBgmOnGesture);
+  window.addEventListener('click', unlockBgmOnGesture);
+  window.addEventListener('keydown', unlockBgmOnGesture);
 
   const openGuide = () => {
     Sound.playSelect();

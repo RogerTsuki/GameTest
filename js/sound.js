@@ -54,8 +54,37 @@ window.MarketSound = (() => {
     return muted;
   }
 
-  function isBgmMuted() {
-    return bgmMuted;
+  const BGM_TARGET_GAIN = 0.42;
+
+  function unlockAudioContext() {
+    const audio = getAudioContext();
+    if (!audio) return null;
+
+    if (audio.state === 'suspended') {
+      audio.resume().then(() => {
+        if (bgmRunning && !bgmMuted) {
+          bgmNextTime = audio.currentTime + 0.04;
+          bgmSchedulerTick();
+        }
+      }).catch(() => {});
+    }
+
+    // iOS Safari 經典解鎖：播放極短靜音緩衝確保音訊通道立刻啟動
+    try {
+      const silentBuf = audio.createBuffer(1, 1, 22050);
+      const src = audio.createBufferSource();
+      src.buffer = silentBuf;
+      src.connect(audio.destination);
+      src.start(0);
+    } catch {
+      // 忽略瀏覽器差異
+    }
+
+    return audio;
+  }
+
+  function isAudioRunning() {
+    return Boolean(ctx && ctx.state === 'running');
   }
 
   // ==================== 可愛輕快純音樂 BGM 引擎 ====================
@@ -98,10 +127,14 @@ window.MarketSound = (() => {
   let bgmNextTime = 0;
   let bgmRunning = false;
 
+  function isBgmMuted() {
+    return bgmMuted;
+  }
+
   function ensureBgmBus(audio) {
     if (!bgmMasterGain || bgmMasterGain.context !== audio) {
       bgmMasterGain = audio.createGain();
-      bgmMasterGain.gain.setValueAtTime(bgmMuted ? 0.0001 : 0.24, audio.currentTime);
+      bgmMasterGain.gain.setValueAtTime(bgmMuted ? 0.0001 : BGM_TARGET_GAIN, audio.currentTime);
       bgmMasterGain.connect(audio.destination);
     }
     return bgmMasterGain;
@@ -234,18 +267,19 @@ window.MarketSound = (() => {
 
   function startBgm() {
     if (bgmMuted) return;
-    const audio = getAudioContext();
+    const audio = unlockAudioContext();
     if (!audio) return;
 
     const bus = ensureBgmBus(audio);
     bus.gain.cancelScheduledValues(audio.currentTime);
-    bus.gain.setTargetAtTime(0.24, audio.currentTime, 0.08);
+    bus.gain.setTargetAtTime(BGM_TARGET_GAIN, audio.currentTime, 0.08);
 
-    if (bgmRunning) return;
-    bgmRunning = true;
-    bgmNextTime = audio.currentTime + 0.06;
-    if (!bgmTimer) {
-      bgmTimer = setInterval(bgmSchedulerTick, 75);
+    if (!bgmRunning) {
+      bgmRunning = true;
+      bgmNextTime = audio.currentTime + 0.06;
+      if (!bgmTimer) {
+        bgmTimer = setInterval(bgmSchedulerTick, 75);
+      }
     }
     bgmSchedulerTick();
   }
@@ -286,7 +320,7 @@ window.MarketSound = (() => {
         }
       } else if (bgmRunning && !bgmMuted && ctx && bgmMasterGain) {
         bgmNextTime = ctx.currentTime + 0.06;
-        bgmMasterGain.gain.setTargetAtTime(0.24, ctx.currentTime, 0.08);
+        bgmMasterGain.gain.setTargetAtTime(BGM_TARGET_GAIN, ctx.currentTime, 0.08);
       }
     });
   }
@@ -566,6 +600,7 @@ window.MarketSound = (() => {
     toggleBgm,
     startBgm,
     stopBgm,
+    isAudioRunning,
     playCoin,
     playSelect,
     playSwap,
